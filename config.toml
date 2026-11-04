@@ -52,8 +52,7 @@ social_media_card = "img/social_cards/index.jpg"
 theme_switcher = true
 default_theme = "dark"
 skin = "blue"
-favicon = "img/favicon.svg"
-headerImage = "img/me.webp"
+favicon = "img/favicon.png"
 remote_repository_url = "https://github.com/mukund-yedunuthala/mukundyedunuthala.page"
 remote_repository_git_platform = "github"
 remote_repository_branch = "master"
@@ -100,8 +99,8 @@ allowed_domains = [
     ] },
 ]
 
-bloglist_date = "both"
-email = "mukundkashyapyn@outlook.com"
+post_listing_date = "both"
+email = "mukundyedunuthala@posteo.com"
 encode_plaintext_email = true
 socials = [
     { name = "GitHub", url = "https://github.com/mukund-yedunuthala/", icon = "github" },
