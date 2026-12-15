@@ -2,7 +2,6 @@
 title = "Executive Summary: Overlapping Schwarz Domain Decomposition Methods in Python with Applications in Structural Mechanics"
 template = "series.html"
 sort_by = "slug"
-aliases = ["/de/research/"]
 
 [extra]
 series = true
