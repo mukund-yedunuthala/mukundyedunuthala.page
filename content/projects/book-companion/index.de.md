@@ -4,6 +4,7 @@ description = "Books companion ist eine Android-App, mit der man einfach gelesen
 weight = 5
 date = 2022-11-15
 updated = 2024-12-13
+draft = true
 
 
 [taxonomies]

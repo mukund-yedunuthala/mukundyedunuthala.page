@@ -4,6 +4,7 @@ description = "Books companion is a simple Android app to record and manage read
 weight = 5
 date = 2022-11-15
 updated = 2024-12-13
+draft = true
 [taxonomies]
 tags = ["Kotlin", "Misc"]
 
