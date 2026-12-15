@@ -6,6 +6,7 @@ template = "section.html"
 header = { title = "Hello, I'm Mukund.", img = "img/me.webp", img_alt = "Mukund Yedunuthala" }
 projects_path="projects/_index.md"
 max_projects = 6
+research_path = "research/_index.md"
 section_path = "blog/_index.md"
 max_posts = 2
 show_projects_first=true

@@ -59,6 +59,7 @@ remote_repository_branch = "master"
 show_remote_changes = true
 show_remote_source = true
 copy_button = true
+stylesheets = ["research-card.css"]
 show_reading_time = false
 katex = true
 mermaid = false
@@ -69,6 +70,7 @@ invert_title_order = true
 menu = [
     { name = "About", url = "about", trailing_slash = true },
     { name = "Projects", url = "projects", trailing_slash = true },
+    { name = "Research", url = "research", trailing_slash = true },
     # { name = "Tags", url = "tags", trailing_slash = true },
     { name = "Blog", url = "blog", trailing_slash = true },
 ]
