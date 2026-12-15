@@ -1,11 +1,11 @@
 +++
 title = "Concluding remarks"
 date = 2025-07-24
-updated = 2025-07-24
+updated = "2026-09-01"
 description = "An Executive Summary series on: Overlapping Schwarz Domain Decomposition Methods in Python with Applications in Structural Mechanics"
 
 [extra]
-social_media_card = "img/social_cards/blog_ddm_nfem_04_concluding_remarks.jpg"
+social_media_card = "img/social_cards/research_04_concluding_remarks.jpg"
 +++
 <!-- series_intro -->
 

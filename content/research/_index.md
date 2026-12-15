@@ -1,11 +1,12 @@
 +++
 title = "Executive Summary: Overlapping Schwarz Domain Decomposition Methods in Python with Applications in Structural Mechanics"
 template = "series.html"
-sort_by="slug"
-transparent = true
+sort_by = "slug"
+aliases = ["/de/research/"]
 
 [extra]
 series = true
+description = "An executive summary series on overlapping Schwarz domain decomposition methods in Python with applications in structural mechanics."
 [extra.series_intro_templates]
 next_only = "This article is part $SERIES_PAGE_INDEX of the series on $SERIES_HTML_LINK. Next up: $NEXT_HTML_LINK"
 middle = "This article is part $SERIES_PAGE_INDEX of the series on $SERIES_HTML_LINK. Previous: $PREV_HTML_LINK | Next: $NEXT_HTML_LINK"
@@ -15,7 +16,7 @@ default = "Part $SERIES_PAGE_INDEX of $SERIES_PAGES_NUMBER"
 
 [extra.series_outro_templates]
 default = "Part $SERIES_PAGE_INDEX of $SERIES_PAGES_NUMBER"
-social_media_card = "img/social_cards/blog_ddm_nfem.jpg"
+social_media_card = "img/social_cards/research.jpg"
 +++
 
 This research aims to address the computational challenges inherent in solving large-scale nonlinear systems in structural mechanics, with particular focus on problems exhibiting material plasticity. The motivation is to harness advanced domain decomposition methods to improve the efficiency, scalability, and robustness of finite element analysis for complex engineering structures.
