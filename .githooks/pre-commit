@@ -135,7 +135,7 @@ generate_and_stage_card() {
 
     mkdir -p static/img/social_cards || return 1
     if ! social_media_card=$(./social-cards-zola -o static/img/social_cards -b http://127.0.0.1:1111 -u -p -i "$file"); then
-        echo "ERROR: Social card generation failed for '$file'. Is Zola serving on http://127.0.0.1:1111?" >&2
+        echo "ERROR: Social card generation failed for '$file'. Is Zola serving on http://127.0.0.1:1111? Run ./social-cards-doctor to check the environment." >&2
         return 1
     fi
     if [[ -z "$social_media_card" ]]; then

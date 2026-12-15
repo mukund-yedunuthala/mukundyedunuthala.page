@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Checks whether the environment required by the pre-commit social media card
+# generation (social-cards-zola + .githooks/pre-commit) is properly configured.
+
+base_url="${SOCIAL_CARDS_BASE_URL:-http://127.0.0.1:1111}"
+failures=0
+warnings=0
+
+usage() {
+    cat <<'EOF'
+Usage: social-cards-doctor [OPTIONS]
+
+Checks that the environment needed to generate social media cards in the
+pre-commit hook is properly configured.
+
+Options:
+  -b, --base-url URL   Base URL of the running Zola server (default: http://127.0.0.1:1111)
+  -h, --help           Show this help message and exit.
+
+Environment variables:
+  SOCIAL_CARDS_BASE_URL   Same as --base-url.
+EOF
+}
+
+pass() {
+    printf '  [OK]   %s\n' "$1"
+}
+
+warn() {
+    printf '  [WARN] %s\n' "$1"
+    warnings=$((warnings + 1))
+}
+
+fail() {
+    printf '  [FAIL] %s\n' "$1"
+    failures=$((failures + 1))
+}
+
+while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        -b|--base-url)
+            if [[ -z "${2:-}" ]]; then
+                echo "ERROR: --base-url requires a value." >&2
+                exit 2
+            fi
+            base_url="$2"
+            shift 2
+            ;;
+        *)
+            echo "ERROR: Unknown option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+base_url="${base_url%/}/"
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+cd "$repo_root" || {
+    echo "ERROR: Could not change directory to repository root: $repo_root" >&2
+    exit 1
+}
+
+echo "Social media card environment check"
+echo "Repository: $repo_root"
+echo "Base URL:   $base_url"
+echo
+
+echo "Repository configuration:"
+if [[ -f config.toml ]]; then
+    pass "Zola config.toml found"
+else
+    fail "Zola config.toml not found (are you in the site root?)"
+fi
+
+if [[ -f social-cards-zola && -x social-cards-zola ]]; then
+    pass "social-cards-zola is present and executable"
+else
+    fail "social-cards-zola is missing or not executable (run: chmod +x social-cards-zola)"
+fi
+
+if [[ -f .githooks/pre-commit && -x .githooks/pre-commit ]]; then
+    pass ".githooks/pre-commit is present and executable"
+else
+    fail ".githooks/pre-commit is missing or not executable (run: chmod +x .githooks/pre-commit)"
+fi
+
+hooks_path=$(git config --get core.hooksPath 2>/dev/null || true)
+if [[ "$hooks_path" == ".githooks" ]]; then
+    pass "git core.hooksPath is set to .githooks"
+else
+    fail "git core.hooksPath is not set to .githooks (run: git config core.hooksPath .githooks)"
+fi
+
+echo
+echo "Required commands:"
+if command -v curl >/dev/null 2>&1; then
+    pass "curl found: $(command -v curl)"
+else
+    fail "curl not found on PATH"
+fi
+
+if command -v zola >/dev/null 2>&1; then
+    pass "zola found: $(command -v zola) ($(zola --version 2>/dev/null | head -n 1))"
+else
+    warn "zola not found on PATH (needed to run 'zola serve' for card capture)"
+fi
+
+shot_scraper_available=false
+if command -v shot-scraper >/dev/null 2>&1; then
+    shot_scraper_available=true
+    pass "shot-scraper found: $(command -v shot-scraper)"
+    if version=$(shot-scraper --version 2>&1); then
+        pass "shot-scraper runs: $(echo "$version" | head -n 1)"
+    else
+        fail "shot-scraper exists but failed to run: $version"
+        shot_scraper_available=false
+    fi
+else
+    fail "shot-scraper not found on PATH (install it, e.g. 'pipx install shot-scraper' or inside your active Python environment)"
+fi
+
+browser_found=""
+for browser in google-chrome google-chrome-stable chrome chromium chromium-browser; do
+    if command -v "$browser" >/dev/null 2>&1; then
+        browser_found="$(command -v "$browser")"
+        break
+    fi
+done
+if [[ -n "$browser_found" ]]; then
+    pass "Chrome/Chromium browser found: $browser_found"
+else
+    warn "No Chrome/Chromium binary found on PATH; shot-scraper may still have a Playwright-managed browser installed"
+fi
+
+echo
+echo "Output directory:"
+if mkdir -p static/img/social_cards 2>/dev/null && [[ -w static/img/social_cards ]]; then
+    pass "static/img/social_cards exists and is writable"
+else
+    fail "static/img/social_cards cannot be created or is not writable"
+fi
+
+echo
+echo "Zola server:"
+http_status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$base_url" 2>/dev/null || true)
+if [[ "$http_status" == "200" ]]; then
+    pass "Server reachable at $base_url (HTTP 200)"
+    server_ready=true
+else
+    if [[ -z "$http_status" ]]; then
+        http_status="no response"
+    fi
+    fail "Server not reachable at $base_url ($http_status); start it with 'zola serve'"
+    server_ready=false
+fi
+
+echo
+echo "Card capture smoke test:"
+if [[ "$shot_scraper_available" == "true" && "$server_ready" == "true" ]]; then
+    tmp_dir=$(mktemp -d /tmp/social-doctor.XXXXXX)
+    trap 'rm -rf "$tmp_dir"' EXIT
+    output_image="$tmp_dir/test-card.jpg"
+
+    if capture_error=$(shot-scraper --silent --browser chrome "$base_url" -w 700 -h 400 --retina --quality 60 -o "$output_image" 2>&1); then
+        if [[ -s "$output_image" ]]; then
+            pass "shot-scraper captured a test card with '--browser chrome'"
+        else
+            fail "shot-scraper exited successfully but produced an empty image"
+        fi
+    else
+        fail "shot-scraper failed with '--browser chrome': ${capture_error:-unknown error}"
+        echo "         Hint: install Chrome or run 'shot-scraper install' for the Playwright browser."
+    fi
+else
+    warn "Skipped card capture smoke test (missing shot-scraper or server not reachable)"
+fi
+
+echo
+if [[ "$failures" -eq 0 ]]; then
+    if [[ "$warnings" -eq 0 ]]; then
+        echo "All checks passed."
+    else
+        echo "All checks passed with $warnings warning(s)."
+    fi
+    exit 0
+else
+    echo "$failures check(s) failed, $warnings warning(s). Fix the [FAIL] items above."
+    exit 1
+fi
