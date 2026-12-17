@@ -26,6 +26,7 @@ style = "class"
 [markdown]
 bottom_footnotes = true
 smart_punctuation = true
+external_links_class = "external"
 
 [link_checker]
 internal_level = "warn"
@@ -117,6 +118,6 @@ copyright_translations.de = "Copyright © $CURRENT_YEAR Mukund Yedunuthala $SEPA
 
 
 [extra.analytics]
-service = ""
-id = ""
+service = "goatcounter"
+id = "mukundyedunuthala"
 self_hosted_url = ""
